@@ -5,11 +5,31 @@ const pool = require("./database");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+//token
+const API_TOKEN = process.env.API_TOKEN;
 
 app.use(cors());
 app.use(express.json());
+// function ng token
+const verifyToken = (req, res, next) => {
+    const authHeader = req.headers.authorization;
 
+    if (!authHeader) {
+        return res.status(401).json({
+            message: "API token is required"
+        });
+    }
 
+    if (authHeader !== `Bearer ${API_TOKEN}`) {
+        return res.status(403).json({
+            message: "Invalid API token"
+        });
+    }
+
+    next();
+};
+
+//
 app.get("/", (request, response) => {
     response.json({
         message: "Task API is running",
@@ -74,8 +94,8 @@ const getAnimalById = async (req, res) => {
 };
 
 // Get all tasks
-app.get("/animals", getAnimals)
-app.get("/animals/:id", getAnimalById);
+app.get("/animals", verifyToken, getAnimals);
+app.get("/animals/:id", verifyToken, getAnimalById);
 
 
 const updateAnimal = async (req, res) => {
@@ -115,7 +135,8 @@ res.json(rows[0]);
     }
 };
 
-app.put("/animals/:id", updateAnimal);
+app.put("/animals/:id", verifyToken, updateAnimal);
+
 
 
 const deleteAnimal = async (req, res) => {
@@ -145,7 +166,7 @@ const deleteAnimal = async (req, res) => {
     }
 };
 
-app.delete("/animals/:id", deleteAnimal);
+app.delete("/animals/:id", verifyToken, deleteAnimal);
 
 const addAnimal = async (req, res) => {
     try {
@@ -188,7 +209,7 @@ const addAnimal = async (req, res) => {
     }
 };
 
-app.post("/animals", addAnimal);
+app.post("/animals", verifyToken, addAnimal);
 
 async function startServer() {
     try {
