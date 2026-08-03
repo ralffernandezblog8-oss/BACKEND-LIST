@@ -94,8 +94,8 @@ const getAnimalById = async (req, res) => {
 };
 
 // Get all tasks
-app.get("/animals", verifyToken, getAnimals);
-app.get("/animals/:id", verifyToken, getAnimalById);
+app.get("/animals", getAnimals);
+app.get("/animals/:id", getAnimalById);
 
 
 const updateAnimal = async (req, res) => {
