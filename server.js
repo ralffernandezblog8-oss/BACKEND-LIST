@@ -2,6 +2,8 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const pool = require("./database");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -10,9 +12,93 @@ const API_TOKEN = process.env.API_TOKEN;
 
 app.use(cors());
 app.use(express.json());
+
+
+
+
+
+
+
+const loginUser = async(req,res)=>{
+
+    try{
+
+        const {username,password}=req.body;
+
+
+        const [rows]=await pool.execute(
+            "SELECT * FROM users WHERE username=?",
+            [username]
+        );
+
+
+        if(rows.length===0){
+
+            return res.status(401).json({
+                message:"Invalid username or password"
+            });
+
+        }
+
+
+        const user = rows[0];
+
+
+        const match = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+
+        if(!match){
+
+            return res.status(401).json({
+                message:"Invalid username or password"
+            });
+
+        }
+
+
+        const token = jwt.sign(
+            {
+                id:user.id,
+                username:user.username
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn:"1h"
+            }
+        );
+
+
+        res.json({
+
+            message:"Login successful",
+
+            token:token
+
+        });
+
+
+    }catch(error){
+
+        console.log(error);
+
+        res.status(500).json({
+            message:"Login failed"
+        });
+
+    }
+
+};
+
+
+app.post("/login",loginUser);
 // function ng token
 const verifyToken = (req, res, next) => {
+
     const authHeader = req.headers.authorization;
+
 
     if (!authHeader) {
         return res.status(401).json({
@@ -20,15 +106,44 @@ const verifyToken = (req, res, next) => {
         });
     }
 
-    if (authHeader !== `Bearer ${API_TOKEN}`) {
-        return res.status(403).json({
-            message: "Invalid API token"
+
+    // Check API_TOKEN muna
+    if (authHeader === `Bearer ${API_TOKEN}`) {
+        return next();
+    }
+
+
+    // Check JWT user token
+    const token = authHeader.split(" ")[1];
+
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Invalid token format"
         });
     }
 
-    next();
-};
 
+    jwt.verify(
+        token,
+        process.env.JWT_SECRET,
+        (err, user) => {
+
+            if (err) {
+                return res.status(403).json({
+                    message: "Invalid API token"
+                });
+            }
+
+
+            req.user = user;
+
+            next();
+
+        }
+    );
+
+};
 //
 app.get("/", (request, response) => {
     response.json({
@@ -224,6 +339,69 @@ async function startServer() {
         process.exit(1);
     }
 }
+
+
+
+
+const registerUser = async (req, res) => {
+
+    try {
+
+        const { username, password } = req.body;
+
+
+        if(!username || !password){
+            return res.status(400).json({
+                message:"Username and password required"
+            });
+        }
+
+
+        const [existing] = await pool.execute(
+            "SELECT id FROM users WHERE username = ?",
+            [username]
+        );
+
+
+        if(existing.length > 0){
+            return res.status(409).json({
+                message:"Username already exists"
+            });
+        }
+
+
+        const hashedPassword = await bcrypt.hash(password,10);
+
+
+        await pool.execute(
+            "INSERT INTO users(username,password) VALUES(?,?)",
+            [
+                username,
+                hashedPassword
+            ]
+        );
+
+
+        res.status(201).json({
+            message:"User registered successfully"
+        });
+
+
+    } catch(error){
+
+        console.log(error);
+
+        res.status(500).json({
+            message:"Register failed"
+        });
+
+    }
+
+};
+
+
+
+app.post("/register", registerUser);
 startServer();   
 
 
