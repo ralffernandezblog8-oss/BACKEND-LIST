@@ -389,15 +389,13 @@ const registerUser = async (req, res) => {
 
     } catch(error){
 
-        console.log(error);
+    console.error("LOGIN ERROR:", error);
 
-        res.status(500).json({
-            message:"Register failed"
-        });
+    res.status(500).json({
+        message:error.message
+    });
 
-    }
-
-};
+}}
 
 
 
