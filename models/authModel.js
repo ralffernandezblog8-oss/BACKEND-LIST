@@ -1,14 +1,14 @@
-const pool = require("../database");
+// const pool = require("../database");
 
-const login = async (username) => {
-    const [rows] = await pool.execute(
-        "SELECT * FROM users WHERE username=?",
-        [username]
-    );
+// const login = async (username) => {
+//     const [rows] = await pool.execute(
+//         "SELECT * FROM users WHERE username=?",
+//         [username]
+//     );
 
-    return rows;
-};
+//     return rows;
+// };
 
-module.exports = {
-    login
-};
+// module.exports = {
+//     login
+// };

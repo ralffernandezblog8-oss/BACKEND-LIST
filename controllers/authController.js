@@ -1,50 +1,50 @@
-const User = require("../models/authModel");
+// const User = require("../models/authModel");
 
-const login = async (req, res) => {
+// const login = async (req, res) => {
 
-    try {
+//     try {
 
-        const { username, password } = req.body;
+//         const { username, password } = req.body;
 
-        if (!username || !password) {
-            return res.status(400).json({
-                message: "Username and password are required"
-            });
-        }
+//         if (!username || !password) {
+//             return res.status(400).json({
+//                 message: "Username and password are required"
+//             });
+//         }
 
-        const rows = await User.login(username);
+//         const rows = await User.login(username);
 
-        if (rows.length === 0) {
-            return res.status(401).json({
-                message: "Invalid username or password"
-            });
-        }
+//         if (rows.length === 0) {
+//             return res.status(401).json({
+//                 message: "Invalid username or password"
+//             });
+//         }
 
-        const user = rows[0];
+//         const user = rows[0];
 
-        if (user.password !== password) {
-            return res.status(401).json({
-                message: "Invalid username or password"
-            });
-        }
+//         if (user.password !== password) {
+//             return res.status(401).json({
+//                 message: "Invalid username or password"
+//             });
+//         }
 
-        res.json({
-            message: "Login successful",
-            token: process.env.API_TOKEN
-        });
+//         res.json({
+//             message: "Login successful",
+//             token: process.env.API_TOKEN
+//         });
 
-    } catch (error) {
+//     } catch (error) {
 
-        console.error(error);
+//         console.error(error);
 
-        res.status(500).json({
-            message: "Login failed"
-        });
+//         res.status(500).json({
+//             message: "Login failed"
+//         });
 
-    }
+//     }
 
-};
+// };
 
-module.exports = {
-    login
-};
+// module.exports = {
+//     login
+// };
