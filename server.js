@@ -2,9 +2,10 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const pool = require("./database");
 
 const animalRoutes = require("./routes/animalRoutes");
-const pool = require("./database");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -12,14 +13,18 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(cors());
 app.use(express.json());
 
+// Home Route
 app.get("/", (req, res) => {
     res.json({
         message: "Task API is running"
     });
 });
 
+// Routes
 app.use("/animals", animalRoutes);
+app.use("/auth", authRoutes);
 
+// Start Server
 async function startServer() {
     try {
         const connection = await pool.getConnection();
