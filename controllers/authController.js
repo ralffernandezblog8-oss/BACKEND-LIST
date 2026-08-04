@@ -78,17 +78,16 @@ const login = async (req, res) => {
             });
         }
 
-        // Create JWT Token
-        const token = jwt.sign(
-            {
-                id: user.id,
-                username: user.username
-            },
-            process.env.JWT_SECRET || "secretkey",
-            {
-                expiresIn: "1d"
-            }
-        );
+  const token = jwt.sign(
+    {
+        id: user.id,
+        username: user.username
+    },
+    process.env.JWT_SECRET,
+    {
+        expiresIn: "1d"
+    }
+);
 
         res.json({
             message: "Login successful",
