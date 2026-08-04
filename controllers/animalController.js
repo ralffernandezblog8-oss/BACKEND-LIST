@@ -1,11 +1,13 @@
 const Animal = require("../models/animalModel");
 
+// GET ALL
 const getAnimals = async (req, res) => {
+
     try {
 
-        const { id, numLegs } = req.query;
+        const userId = req.user.id;
 
-        const animals = await Animal.getAnimals(id, numLegs);
+        const animals = await Animal.getAnimals(userId);
 
         res.json({
             animals
@@ -20,17 +22,21 @@ const getAnimals = async (req, res) => {
         });
 
     }
+
 };
 
+// GET ONE
 const getAnimalById = async (req, res) => {
 
     try {
 
         const id = Number(req.params.id);
 
-        const rows = await Animal.getAnimalById(id);
+        const userId = req.user.id;
 
-        if (rows.length == 0) {
+        const rows = await Animal.getAnimalById(id, userId);
+
+        if (rows.length === 0) {
 
             return res.status(404).json({
                 message: "Animal not found"
@@ -52,11 +58,14 @@ const getAnimalById = async (req, res) => {
 
 };
 
+// ADD
 const addAnimal = async (req, res) => {
 
     try {
 
         const { name, numLegs } = req.body;
+
+        const userId = req.user.id;
 
         if (!name || numLegs === undefined) {
 
@@ -66,17 +75,21 @@ const addAnimal = async (req, res) => {
 
         }
 
-        const existing = await Animal.animalExists(name);
+        const existing = await Animal.checkDuplicate(name, userId);
 
         if (existing.length > 0) {
 
             return res.status(409).json({
-                message: "Animal already exists."
+                message: "Animal already exists"
             });
 
         }
 
-        const result = await Animal.addAnimal(name, numLegs);
+        const result = await Animal.addAnimal(
+            name,
+            numLegs,
+            userId
+        );
 
         res.status(201).json({
             message: "Animal added",
@@ -95,23 +108,23 @@ const addAnimal = async (req, res) => {
 
 };
 
+// UPDATE
 const updateAnimal = async (req, res) => {
 
     try {
 
         const id = Number(req.params.id);
 
+        const userId = req.user.id;
+
         const { name, numLegs } = req.body;
 
-        if (!name || numLegs === undefined) {
-
-            return res.status(400).json({
-                message: "name and numLegs are required"
-            });
-
-        }
-
-        const result = await Animal.updateAnimal(id, name, numLegs);
+        const result = await Animal.updateAnimal(
+            id,
+            name,
+            numLegs,
+            userId
+        );
 
         if (result.affectedRows === 0) {
 
@@ -121,9 +134,9 @@ const updateAnimal = async (req, res) => {
 
         }
 
-        const rows = await Animal.getAnimalById(id);
-
-        res.json(rows[0]);
+        res.json({
+            message: "Animal updated"
+        });
 
     } catch (error) {
 
@@ -137,13 +150,19 @@ const updateAnimal = async (req, res) => {
 
 };
 
+// DELETE
 const deleteAnimal = async (req, res) => {
 
     try {
 
         const id = Number(req.params.id);
 
-        const result = await Animal.deleteAnimal(id);
+        const userId = req.user.id;
+
+        const result = await Animal.deleteAnimal(
+            id,
+            userId
+        );
 
         if (result.affectedRows === 0) {
 

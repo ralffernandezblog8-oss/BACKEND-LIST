@@ -1,6 +1,7 @@
 const express = require("express");
-
 const router = express.Router();
+
+const verifyToken = require("../middleware/verifyToken");
 
 const {
     getAnimals,
@@ -10,10 +11,10 @@ const {
     deleteAnimal
 } = require("../controllers/animalController");
 
-router.get("/", getAnimals);
-router.get("/:id", getAnimalById);
-router.post("/", addAnimal);
-router.put("/:id", updateAnimal);
-router.delete("/:id", deleteAnimal);
+router.get("/", verifyToken, getAnimals);
+router.get("/:id", verifyToken, getAnimalById);
+router.post("/", verifyToken, addAnimal);
+router.put("/:id", verifyToken, updateAnimal);
+router.delete("/:id", verifyToken, deleteAnimal);
 
 module.exports = router;
