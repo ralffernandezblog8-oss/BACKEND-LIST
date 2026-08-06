@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Home Route
+// home route
 app.get("/", (req, res) => {
     res.json({
         message: "Task API is running"
@@ -24,7 +24,7 @@ app.get("/", (req, res) => {
 app.use("/animals", animalRoutes);
 app.use("/auth", authRoutes);
 
-// Start Server
+// start server
 async function startServer() {
     try {
         const connection = await pool.getConnection();
